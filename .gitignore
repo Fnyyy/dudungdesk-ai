@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+web/dist/
+web/.vite/
+*.local
+
+# Secrets & local configs
+.env
+agent/.env
+mcp_config.json
+agent/mcp_config.json
+agent/data/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+tools/
+
+agent/data/
+
