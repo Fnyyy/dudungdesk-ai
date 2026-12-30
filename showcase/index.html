@@ -3,31 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DudungDesk AI — Mobile Remote Workstation &amp; MCP Copilot</title>
+    <title>DudungDesk AI — Mobile Remote Workstation &amp; Local MCP Copilot</title>
     <meta
       name="description"
-      content="Mobile-first PWA to remotely control a Windows workstation and orchestrate local Model Context Protocol (MCP) tools with Gemini & Claude AI."
+      content="Control your Windows workstation and orchestrate local Model Context Protocol (MCP) tools with Gemini & Claude directly from iOS or Android."
     />
     <link rel="icon" type="image/png" href="./logo.png" />
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
+      :root {
+        --glass-bg: rgba(255, 255, 255, 0.78);
+        --glass-border: rgba(226, 232, 240, 0.85);
+      }
       body {
         font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
         background:
-          radial-gradient(circle at 12% 8%, rgba(219, 234, 254, 0.75), transparent 36%),
-          radial-gradient(circle at 88% 12%, rgba(224, 231, 255, 0.6), transparent 34%),
+          radial-gradient(circle at 10% 6%, rgba(219, 234, 254, 0.85), transparent 34%),
+          radial-gradient(circle at 88% 10%, rgba(224, 231, 255, 0.72), transparent 32%),
+          radial-gradient(circle at 50% 60%, rgba(241, 245, 249, 0.9), transparent 55%),
           #f8fafc;
         color: #0f172a;
       }
       .glass {
-        background: rgba(255, 255, 255, 0.78);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        background: var(--glass-bg);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
       }
       .chat-dots {
         background-color: #f3f6fa;
-        background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+        background-image: radial-gradient(rgba(148, 163, 184, 0.24) 1px, transparent 1px);
         background-size: 16px 16px;
       }
       .no-scrollbar::-webkit-scrollbar {
@@ -36,118 +41,192 @@
       .no-scrollbar {
         scrollbar-width: none;
       }
+      @keyframes pulseFlow {
+        0% { transform: translateX(-100%); opacity: 0; }
+        30% { opacity: 1; }
+        100% { transform: translateX(260%); opacity: 0; }
+      }
+      .flow-dot {
+        animation: pulseFlow 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+      .bento-card {
+        transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+      }
+      .bento-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(37, 99, 235, 0.35);
+        box-shadow: 0 18px 40px -16px rgba(37, 99, 235, 0.14);
+      }
     </style>
   </head>
   <body class="antialiased selection:bg-blue-100 selection:text-blue-900">
-    <!-- Top Navbar -->
+    <!-- Sticky Glass Navbar -->
     <header class="glass sticky top-0 z-40 border-b border-slate-200/80">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <a href="#" class="flex items-center gap-2.5">
-          <img src="./logo.png" alt="DudungDesk AI Logo" class="h-9 w-9 rounded-xl border border-slate-200/80 shadow-xs" />
+          <img
+            src="./logo.png"
+            alt="DudungDesk AI Logo"
+            class="h-9 w-9 rounded-xl border border-slate-200/80 shadow-xs"
+          />
           <div>
-            <span class="block text-sm font-semibold tracking-tight text-slate-900">DudungDesk AI</span>
-            <span class="block text-[10px] font-medium text-slate-500">Remote Workstation + Local MCP</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-sm font-semibold tracking-tight text-slate-900">DudungDesk AI</span>
+              <span class="rounded-full bg-blue-50 px-2 py-0.5 font-mono text-[10px] font-semibold text-blue-600 ring-1 ring-blue-200/70">v1.0.1</span>
+            </div>
+            <span class="block text-[10px] font-medium text-slate-500">Mobile Remote Workstation &amp; Local MCP</span>
           </div>
         </a>
+
         <nav class="hidden items-center gap-6 text-xs font-medium text-slate-600 md:flex">
-          <a href="#demo" class="transition hover:text-blue-600">Interactive Demo</a>
+          <a href="#demo" class="transition hover:text-blue-600">Live Simulator</a>
+          <a href="#bento" class="transition hover:text-blue-600">Capabilities</a>
           <a href="#architecture" class="transition hover:text-blue-600">Architecture</a>
-          <a href="#features" class="transition hover:text-blue-600">Capabilities</a>
-          <a href="#security" class="transition hover:text-blue-600">Security</a>
+          <a href="#protocol" class="transition hover:text-blue-600">Binary Protocol</a>
+          <a href="#deploy" class="transition hover:text-blue-600">Zero-VPN Deploy</a>
         </nav>
-        <a
-          href="#demo"
-          class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800"
-        >
-          <i data-lucide="play" class="h-3.5 w-3.5"></i>
-          <span>Launch Demo</span>
-        </a>
+
+        <div class="flex items-center gap-2">
+          <a
+            href="https://github.com/Fnyyy/dudungdesk-ai"
+            target="_blank"
+            rel="noreferrer"
+            class="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
+          >
+            <i data-lucide="github" class="h-3.5 w-3.5"></i>
+            <span>Source</span>
+          </a>
+          <a
+            href="#demo"
+            class="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700"
+          >
+            <i data-lucide="play" class="h-3.5 w-3.5"></i>
+            <span>Try Demo</span>
+          </a>
+        </div>
       </div>
     </header>
 
-    <!-- Hero Section -->
-    <section class="mx-auto max-w-6xl px-4 pb-12 pt-12 sm:px-6 sm:pt-16">
-      <div class="grid items-center gap-10 lg:grid-cols-12">
-        <div class="lg:col-span-6">
-          <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/80 px-3 py-1 text-xs font-medium text-blue-700">
-            <i data-lucide="sparkles" class="h-3.5 w-3.5"></i>
-            <span>Full-Stack Systems &amp; AI Engineering Portfolio</span>
+    <!-- Hero + Interactive Workstation Simulator -->
+    <section class="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 sm:pt-14">
+      <div class="grid items-start gap-10 lg:grid-cols-12">
+        <!-- Left Copy -->
+        <div class="lg:col-span-5 lg:pt-4">
+          <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200/80 bg-blue-50/90 px-3 py-1 text-[11px] font-semibold text-blue-700">
+            <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-600"></span>
+            <span>Real-Time WebSockets • Windows Automation • MCP SDK</span>
           </div>
 
-          <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12]">
-            Control Your Windows PC &amp; Local MCP AI from Any Phone.
+          <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.08]">
+            Your Windows PC &amp; Local AI Agent, in One Hand.
           </h1>
 
-          <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-base">
-            <strong>DudungDesk AI</strong> is a mobile-first Progressive Web App paired with a Python FastAPI host agent. Stream your live desktop over binary WebSockets, work comfortably in portrait or landscape, and orchestrate local Model Context Protocol (MCP) tools with <strong>Gemini</strong> &amp; <strong>Claude</strong>—protected by real-time Human-in-the-Loop approvals.
+          <p class="mt-4 text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+            <strong>DudungDesk AI</strong> turns any smartphone browser into a low-latency Windows workstation and Model Context Protocol (MCP) command center. Stream adaptive binary frames, control mouse &amp; macros in portrait or landscape, and run <strong>Gemini</strong> or <strong>Claude</strong> tools locally with Human-in-the-Loop approval modals.
           </p>
+
+          <!-- Metric Strip -->
+          <div class="mt-6 grid grid-cols-3 gap-2.5">
+            <div class="glass rounded-2xl border border-slate-200/80 p-3">
+              <p class="font-mono text-lg font-bold text-slate-900">10-byte</p>
+              <p class="text-[11px] text-slate-500">Binary frame header</p>
+            </div>
+            <div class="glass rounded-2xl border border-slate-200/80 p-3">
+              <p class="font-mono text-lg font-bold text-blue-600">1x–4x</p>
+              <p class="text-[11px] text-slate-500">Pinch zoom &amp; pan</p>
+            </div>
+            <div class="glass rounded-2xl border border-slate-200/80 p-3">
+              <p class="font-mono text-lg font-bold text-emerald-600">HITL</p>
+              <p class="text-[11px] text-slate-500">Fail-closed tool guard</p>
+            </div>
+          </div>
 
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <a
-              href="#demo"
-              class="inline-flex items-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+              href="https://github.com/Fnyyy/dudungdesk-ai"
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
             >
-              <i data-lucide="smartphone" class="h-4 w-4"></i>
-              <span>Try Interactive Simulator</span>
+              <i data-lucide="github" class="h-4 w-4"></i>
+              <span>View GitHub Repo</span>
             </a>
             <a
-              href="#architecture"
+              href="#deploy"
               class="glass inline-flex items-center gap-2 rounded-2xl border border-slate-200/90 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-white"
             >
-              <i data-lucide="layers" class="h-4 w-4"></i>
-              <span>System Architecture</span>
+              <i data-lucide="globe" class="h-4 w-4 text-blue-600"></i>
+              <span>Zero-VPN Domain Guide</span>
             </a>
           </div>
 
-          <!-- Tech Stack Pills -->
-          <div class="mt-8 flex flex-wrap gap-2">
-            <span class="rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700">Python 3.11 + FastAPI</span>
-            <span class="rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700">React + TypeScript PWA</span>
-            <span class="rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700">Binary WebSocket (JPEG/WebP)</span>
-            <span class="rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700">Official MCP SDK</span>
-            <span class="rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700">Google GenAI + Anthropic</span>
-            <span class="rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-700">Tailscale WireGuard HTTPS</span>
+          <!-- Interactive Demo Hint -->
+          <div class="mt-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-3.5 text-xs text-slate-600">
+            <p class="flex items-center gap-1.5 font-semibold text-blue-900">
+              <i data-lucide="mouse-pointer-click" class="h-4 w-4 text-blue-600"></i>
+              <span>Interactive Sandbox on the Right</span>
+            </p>
+            <p class="mt-1 leading-relaxed">
+              Move your cursor inside the virtual touchpad, zoom the desktop, switch between <strong>Portrait</strong> &amp; <strong>Landscape Rail</strong>, toggle MCP tools, test the <strong>HITL Approval Modal</strong>, or slide the <strong>Emergency Kill-Switch</strong>.
+            </p>
           </div>
         </div>
 
-        <!-- Interactive Device Demo -->
-        <div id="demo" class="flex flex-col items-center lg:col-span-6">
-          <div class="mb-3 flex items-center gap-2 rounded-full border border-slate-200/80 bg-white/90 p-1 shadow-xs">
+        <!-- Right: Full Interactive Device Simulator v2 -->
+        <div id="demo" class="flex flex-col items-center lg:col-span-7">
+          <!-- Simulator Toolbar -->
+          <div class="mb-3 flex flex-wrap items-center justify-center gap-2">
+            <div class="glass flex items-center gap-1 rounded-full border border-slate-200/80 p-1 shadow-xs">
+              <button
+                id="btn-portrait"
+                type="button"
+                onclick="setOrientation('portrait')"
+                class="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white transition"
+              >
+                <i data-lucide="smartphone" class="h-3.5 w-3.5"></i>
+                <span>Portrait</span>
+              </button>
+              <button
+                id="btn-landscape"
+                type="button"
+                onclick="setOrientation('landscape')"
+                class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900"
+              >
+                <i data-lucide="tablet" class="h-3.5 w-3.5 rotate-90"></i>
+                <span>Landscape Rail</span>
+              </button>
+            </div>
+
             <button
-              id="btn-portrait"
               type="button"
-              onclick="setOrientation('portrait')"
-              class="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white transition"
+              onclick="switchTab('copilot'); openHitlDemo();"
+              class="glass inline-flex items-center gap-1.5 rounded-full border border-rose-200/80 bg-rose-50/70 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
             >
-              <i data-lucide="smartphone" class="h-3.5 w-3.5"></i>
-              <span>Portrait</span>
-            </button>
-            <button
-              id="btn-landscape"
-              type="button"
-              onclick="setOrientation('landscape')"
-              class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold text-slate-600 transition hover:text-slate-900"
-            >
-              <i data-lucide="tablet" class="h-3.5 w-3.5 rotate-90"></i>
-              <span>Landscape Rail</span>
+              <i data-lucide="shield-alert" class="h-3.5 w-3.5"></i>
+              <span>Trigger HITL Modal</span>
             </button>
           </div>
 
           <!-- Phone Frame -->
           <div
             id="phone-frame"
-            class="relative flex h-[640px] w-[340px] flex-col overflow-hidden rounded-[40px] border-[8px] border-slate-900 bg-slate-50 shadow-2xl transition-all duration-300"
+            class="relative flex h-[670px] w-[355px] flex-col overflow-hidden rounded-[44px] border-[9px] border-slate-900 bg-slate-50 shadow-[0_28px_70px_-15px_rgba(15,23,42,0.28)] transition-all duration-300"
           >
             <!-- Dynamic Island -->
-            <div class="pointer-events-none absolute left-1/2 top-2 z-30 h-5 w-24 -translate-x-1/2 rounded-full bg-slate-900"></div>
+            <div id="dynamic-island" class="pointer-events-none absolute left-1/2 top-2.5 z-30 flex h-5 w-24 -translate-x-1/2 items-center justify-end rounded-full bg-slate-900 px-2">
+              <span class="h-2 w-2 rounded-full bg-slate-800 ring-1 ring-slate-700"></span>
+            </div>
 
             <!-- App Shell -->
-            <div id="demo-shell" class="relative flex h-full w-full flex-col overflow-hidden pt-7">
-              <!-- Adaptive Nav (moves left in landscape) -->
+            <div id="demo-shell" class="relative flex h-full w-full flex-col overflow-hidden pt-8">
+              <!-- Adaptive Nav (Bottom in Portrait / Left Rail in Landscape) -->
               <nav
                 id="demo-nav"
                 class="glass order-last flex shrink-0 items-center justify-around border-t border-slate-200/80 px-2 py-2"
               >
+                <div id="rail-logo" class="mb-2 hidden overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <img src="./logo.png" alt="Logo" class="h-8 w-8 object-cover" />
+                </div>
                 <button
                   type="button"
                   onclick="switchTab('remote')"
@@ -161,7 +240,7 @@
                   type="button"
                   onclick="switchTab('copilot')"
                   data-tab="copilot"
-                  class="demo-tab flex flex-col items-center gap-0.5 rounded-xl px-4 py-1 text-[10px] font-semibold text-slate-500"
+                  class="demo-tab relative flex flex-col items-center gap-0.5 rounded-xl px-4 py-1 text-[10px] font-semibold text-slate-500"
                 >
                   <i data-lucide="sparkles" class="h-4 w-4"></i>
                   <span>Copilot</span>
@@ -177,9 +256,9 @@
                 </button>
               </nav>
 
-              <!-- Main Content Container -->
+              <!-- Main Screen Content -->
               <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden">
-                <!-- TAB 1: REMOTE -->
+                <!-- TAB 1: REMOTE WORKSTATION -->
                 <div id="view-remote" class="flex min-h-0 flex-1 flex-col p-2">
                   <!-- TopBar -->
                   <div class="glass mb-1.5 flex items-center justify-between rounded-2xl border border-slate-200/80 px-2.5 py-1.5">
@@ -189,37 +268,59 @@
                       </span>
                       <div class="leading-tight">
                         <p class="text-[10px] font-semibold text-slate-900">Live</p>
-                        <p class="font-mono text-[9px] text-slate-500">15fps • 18ms</p>
+                        <p class="font-mono text-[9px] text-slate-500">15fps • 14ms</p>
                       </div>
                     </div>
                     <div class="flex items-center gap-1">
-                      <span class="rounded-lg bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">Pad</span>
-                      <span class="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">Med</span>
+                      <button type="button" id="sim-pad-btn" onclick="toggleSplitPad()" class="rounded-lg bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">Split Pad</button>
+                      <button type="button" id="sim-qual-btn" onclick="cycleQuality()" class="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">Med</button>
                     </div>
                   </div>
 
-                  <!-- Simulated Windows Screen with Interactive Zoom -->
+                  <!-- Simulated Windows Desktop with Virtual Cursor & Zoom -->
                   <div class="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
                     <div
                       id="sim-screen"
-                      class="w-full p-3 transition-transform duration-200"
+                      class="relative h-full w-full p-2.5 transition-transform duration-200"
                       style="transform: scale(1)"
                     >
-                      <div class="rounded-xl border border-slate-700 bg-slate-800/95 p-3 text-left shadow-lg">
-                        <div class="mb-2 flex items-center justify-between border-b border-slate-700 pb-1.5">
-                          <span class="font-mono text-[10px] text-blue-400">VS Code — DudungAssistant</span>
-                          <div class="flex gap-1">
-                            <span class="h-2 w-2 rounded-full bg-slate-600"></span>
-                            <span class="h-2 w-2 rounded-full bg-slate-600"></span>
+                      <!-- Simulated VS Code Window -->
+                      <div class="flex h-full flex-col overflow-hidden rounded-xl border border-slate-700/90 bg-slate-800/95 shadow-lg">
+                        <div class="flex items-center justify-between border-b border-slate-700 px-2.5 py-1.5">
+                          <div class="flex items-center gap-1.5">
                             <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+                            <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+                            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                            <span class="ml-1 font-mono text-[9px] text-slate-300">agent/app/screen/ws.py</span>
                           </div>
+                          <span class="font-mono text-[8px] text-blue-400">UTF-8</span>
                         </div>
-                        <pre class="font-mono text-[9px] leading-relaxed text-slate-300">
-<span class="text-purple-400">async def</span> <span class="text-blue-300">stream_frames</span>(ws):
-  frame = capture.grab(scale=<span class="text-amber-300">0.75</span>)
-  header = pack(<span class="text-emerald-300">"!BBHHI"</span>, 1, 1, w, h, seq)
-  <span class="text-purple-400">await</span> ws.send_bytes(header + frame)</pre>
-                        <div id="sim-macro-toast" class="mt-2 hidden rounded-lg bg-blue-600/20 px-2 py-1 font-mono text-[9px] text-blue-300"></div>
+                        <div class="flex-1 p-2.5 font-mono text-[9px] leading-relaxed text-slate-300">
+                          <p><span class="text-purple-400">async def</span> <span class="text-blue-300">stream_screen</span>(ws):</p>
+                          <p class="pl-3">hdr = struct.pack(<span class="text-emerald-300">"!BBHHI"</span>, 1, fmt, w, h, seq)</p>
+                          <p class="pl-3"><span class="text-purple-400">await</span> ws.send_bytes(hdr + frame)</p>
+                          <p class="pl-3"><span class="text-slate-500"># Backpressure ACK window &lt;= 3</span></p>
+                          <div id="sim-macro-toast" class="mt-2 hidden rounded-lg border border-blue-500/40 bg-blue-500/20 px-2 py-1 text-[9px] text-blue-200"></div>
+                        </div>
+                        <!-- Simulated Windows Taskbar -->
+                        <div class="flex items-center justify-between border-t border-slate-700 bg-slate-900/90 px-2.5 py-1 text-[8px] text-slate-400">
+                          <div class="flex items-center gap-2">
+                            <span class="font-semibold text-blue-400">WIN</span>
+                            <span>VS Code</span>
+                            <span>Terminal</span>
+                          </div>
+                          <span class="font-mono">21:30</span>
+                        </div>
+                      </div>
+
+                      <!-- Virtual Mouse Cursor -->
+                      <div
+                        id="sim-cursor"
+                        class="pointer-events-none absolute left-1/2 top-1/2 z-20 -translate-x-1/2 -translate-y-1/2 text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] transition-all duration-75"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="white" stroke="#0f172a" stroke-width="2">
+                          <path d="M5 3l14 9-6.5 1.5L10 20 5 3z" />
+                        </svg>
                       </div>
                     </div>
 
@@ -228,47 +329,74 @@
                       <button type="button" onclick="zoomDemo(-0.3)" class="flex h-6 w-6 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
                         <i data-lucide="zoom-out" class="h-3 w-3"></i>
                       </button>
-                      <span id="zoom-label" class="min-w-[32px] text-center font-mono text-[10px] font-semibold text-slate-800">1.0x</span>
+                      <span id="zoom-label" class="min-w-[30px] text-center font-mono text-[10px] font-semibold text-slate-800">1.0x</span>
                       <button type="button" onclick="zoomDemo(0.3)" class="flex h-6 w-6 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
                         <i data-lucide="zoom-in" class="h-3 w-3"></i>
                       </button>
                     </div>
                   </div>
 
-                  <!-- Macro Shortcut Bar -->
+                  <!-- Interactive Split Touchpad -->
+                  <div
+                    id="sim-touchpad"
+                    onmousemove="moveVirtualCursor(event)"
+                    onclick="triggerMacro('Left Click at virtual cursor')"
+                    class="glass mt-1.5 flex h-24 shrink-0 cursor-crosshair flex-col items-center justify-center rounded-2xl border border-slate-200/90 text-slate-400 transition hover:border-blue-300"
+                  >
+                    <i data-lucide="mouse-pointer-2" class="h-4 w-4 text-blue-500/80"></i>
+                    <p class="mt-0.5 text-[10px] font-semibold text-slate-600">Interactive Precision Trackpad</p>
+                    <p class="text-[9px] text-slate-400">Move pointer here to steer Windows cursor</p>
+                  </div>
+
+                  <!-- 3-Category Work Macro Bar -->
                   <div class="glass mt-1.5 flex items-center gap-1 overflow-x-auto rounded-2xl border border-slate-200/80 p-1.5 no-scrollbar">
-                    <button type="button" onclick="triggerMacro('Ctrl+S (Saved)')" class="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">Save</button>
-                    <button type="button" onclick="triggerMacro('Alt+Tab (Switched)')" class="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">Alt+Tab</button>
-                    <button type="button" onclick="triggerMacro('Win+D (Desktop)')" class="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">Desktop</button>
-                    <button type="button" onclick="triggerMacro('Clipboard pasted from phone')" class="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">Clip</button>
+                    <button
+                      id="macro-cat-btn"
+                      type="button"
+                      onclick="cycleMacroCategory()"
+                      class="shrink-0 rounded-lg bg-slate-900 px-2 py-1 text-[9px] font-bold uppercase text-white"
+                    >WORK</button>
+                    <div id="macro-buttons" class="flex items-center gap-1"></div>
                   </div>
                 </div>
 
-                <!-- TAB 2: AI COPILOT (WhatsApp x ChatGPT Bubble UI) -->
+                <!-- TAB 2: AI COPILOT (WhatsApp x ChatGPT) -->
                 <div id="view-copilot" class="chat-dots hidden min-h-0 flex-1 flex-col">
                   <div class="glass flex items-center justify-between border-b border-slate-200/80 px-2.5 py-2">
                     <div class="flex items-center gap-2">
-                      <div class="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white">
+                      <div class="relative flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white">
                         <i data-lucide="bot" class="h-3.5 w-3.5"></i>
+                        <span class="absolute bottom-0 right-0 h-2 w-2 rounded-full bg-emerald-500 ring-1 ring-white"></span>
                       </div>
                       <div>
-                        <div class="flex items-center gap-1">
-                          <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-900 shadow-xs">Gemini</span>
-                          <span class="text-[10px] text-slate-400">Claude</span>
+                        <div class="inline-flex rounded-full bg-slate-100 p-0.5 text-[10px] font-semibold">
+                          <button type="button" id="prov-gemini" onclick="setProvider('gemini')" class="rounded-full bg-white px-2 py-0.5 text-slate-900 shadow-xs">Gemini</button>
+                          <button type="button" id="prov-claude" onclick="setProvider('claude')" class="rounded-full px-2 py-0.5 text-slate-500">Claude</button>
                         </div>
-                        <p class="text-[9px] text-slate-500">gemini-3.1-flash-lite</p>
+                        <p id="prov-model" class="mt-0.5 text-[9px] text-slate-500">gemini-3.1-flash-lite</p>
                       </div>
                     </div>
-                    <span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                      <i data-lucide="server" class="h-3 w-3 text-blue-600"></i> MCP 2
-                    </span>
+                    <button
+                      type="button"
+                      onclick="toggleMcpDrawer(true)"
+                      class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[10px] font-semibold text-slate-700 hover:bg-slate-50"
+                    >
+                      <i data-lucide="server" class="h-3 w-3 text-blue-600"></i>
+                      <span>MCP <span id="mcp-count-badge">2</span></span>
+                    </button>
                   </div>
 
-                  <div id="demo-chat-list" class="flex-1 space-y-2 overflow-y-auto p-2.5 text-[11px]">
+                  <div id="demo-chat-list" class="flex-1 space-y-2.5 overflow-y-auto p-2.5 text-[11px]">
+                    <div class="flex justify-center">
+                      <span class="rounded-full border border-slate-200/70 bg-white/80 px-2.5 py-0.5 text-[9px] font-medium text-slate-500">Today</span>
+                    </div>
                     <div class="flex justify-end pl-6">
                       <div class="rounded-2xl rounded-br-sm bg-blue-600 px-3 py-2 text-white shadow-xs">
-                        <p>Clean old temporary logs in D:\Temp using PowerShell.</p>
-                        <p class="mt-0.5 text-right text-[9px] text-blue-100">21:14</p>
+                        <p>Check my D:\Temp folder and clean old .log files via PowerShell.</p>
+                        <p class="mt-1 flex items-center justify-end gap-0.5 text-[9px] text-blue-100">
+                          <span>21:14</span>
+                          <i data-lucide="check-check" class="h-2.5 w-2.5"></i>
+                        </p>
                       </div>
                     </div>
                     <div class="flex items-end gap-1.5 pr-4">
@@ -276,26 +404,44 @@
                         <i data-lucide="sparkles" class="h-3 w-3"></i>
                       </div>
                       <div class="rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white px-3 py-2 text-slate-800 shadow-xs">
-                        <p>I will run a PowerShell command via <strong>desktop-commander</strong>. Waiting for your HITL approval first.</p>
+                        <div class="mb-1.5 flex items-center gap-1 rounded-lg border border-slate-200/70 bg-slate-50 px-2 py-1 font-mono text-[9px] text-slate-700">
+                          <i data-lucide="wrench" class="h-2.5 w-2.5 text-emerald-600"></i>
+                          <span>filesystem__list_directory (18ms)</span>
+                        </div>
+                        <p>Found 14 old log files (42.8 MB). Deleting via <strong>desktop-commander</strong> requires your explicit HITL confirmation.</p>
                         <button
                           type="button"
                           onclick="openHitlDemo()"
-                          class="mt-2 inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-1 text-[10px] font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100"
+                          class="mt-2 inline-flex items-center gap-1 rounded-xl bg-rose-50 px-2.5 py-1 text-[10px] font-semibold text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100"
                         >
                           <i data-lucide="shield-alert" class="h-3 w-3"></i>
-                          <span>Preview HITL Approval Modal</span>
+                          <span>Review Approval Request</span>
                         </button>
                       </div>
                     </div>
                   </div>
 
+                  <!-- Pill Composer with Attach Screen -->
                   <form onsubmit="sendDemoChat(event)" class="p-2">
+                    <div id="attach-preview-bar" class="glass mb-1.5 hidden items-center justify-between rounded-xl border border-blue-200 px-2.5 py-1 text-[10px] text-blue-800">
+                      <span class="flex items-center gap-1.5 font-medium"><i data-lucide="camera" class="h-3 w-3 text-blue-600"></i> Current screen attached</span>
+                      <button type="button" onclick="toggleAttachDemo(false)" class="text-blue-600"><i data-lucide="x" class="h-3 w-3"></i></button>
+                    </div>
                     <div class="glass flex items-center gap-1 rounded-full border border-slate-200/90 p-1 shadow-xs">
+                      <button
+                        type="button"
+                        id="btn-attach-screen"
+                        onclick="toggleAttachDemo()"
+                        class="flex h-7 w-7 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+                        title="Attach current screen"
+                      >
+                        <i data-lucide="camera" class="h-3.5 w-3.5"></i>
+                      </button>
                       <input
                         id="demo-chat-input"
                         type="text"
-                        placeholder="Command your PC..."
-                        class="min-w-0 flex-1 bg-transparent px-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                        placeholder="Message DudungDesk AI..."
+                        class="min-w-0 flex-1 bg-transparent px-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none"
                       />
                       <button type="submit" class="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white">
                         <i data-lucide="arrow-up" class="h-3.5 w-3.5"></i>
@@ -304,31 +450,55 @@
                   </form>
                 </div>
 
-                <!-- TAB 3: SYSTEM -->
-                <div id="view-system" class="hidden min-h-0 flex-1 flex-col overflow-y-auto p-2.5">
+                <!-- TAB 3: SYSTEM TELEMETRY & KILL-SWITCH -->
+                <div id="view-system" class="hidden min-h-0 flex-1 flex-col space-y-2.5 overflow-y-auto p-2.5">
                   <div class="grid grid-cols-2 gap-2">
                     <div class="glass rounded-2xl border border-slate-200/80 p-2.5">
-                      <p class="text-[10px] text-slate-500">CPU</p>
-                      <p id="sim-cpu" class="font-mono text-base font-semibold text-slate-900">21%</p>
+                      <div class="flex items-center justify-between text-[10px] text-slate-500">
+                        <span>CPU</span>
+                        <i data-lucide="cpu" class="h-3.5 w-3.5 text-blue-600"></i>
+                      </div>
+                      <p id="sim-cpu" class="mt-1 font-mono text-base font-bold text-slate-900">22%</p>
+                      <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div id="sim-cpu-bar" class="h-full rounded-full bg-blue-600 transition-all duration-500" style="width: 22%"></div>
+                      </div>
                     </div>
                     <div class="glass rounded-2xl border border-slate-200/80 p-2.5">
-                      <p class="text-[10px] text-slate-500">Memory</p>
-                      <p class="font-mono text-base font-semibold text-slate-900">54%</p>
+                      <div class="flex items-center justify-between text-[10px] text-slate-500">
+                        <span>Memory</span>
+                        <i data-lucide="memory-stick" class="h-3.5 w-3.5 text-blue-600"></i>
+                      </div>
+                      <p class="mt-1 font-mono text-base font-bold text-slate-900">54%</p>
+                      <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div class="h-full rounded-full bg-blue-600" style="width: 54%"></div>
+                      </div>
                     </div>
                     <div class="glass rounded-2xl border border-slate-200/80 p-2.5">
-                      <p class="text-[10px] text-slate-500">Power</p>
-                      <p class="font-mono text-base font-semibold text-emerald-600">86%</p>
+                      <div class="flex items-center justify-between text-[10px] text-slate-500">
+                        <span>Power</span>
+                        <i data-lucide="battery-charging" class="h-3.5 w-3.5 text-emerald-600"></i>
+                      </div>
+                      <p class="mt-1 font-mono text-base font-bold text-emerald-600">88%</p>
+                      <p class="text-[9px] text-slate-400">Plugged in</p>
                     </div>
                     <div class="glass rounded-2xl border border-slate-200/80 p-2.5">
-                      <p class="text-[10px] text-slate-500">Tailscale</p>
-                      <p class="font-mono text-xs font-semibold text-blue-600">Private</p>
+                      <div class="flex items-center justify-between text-[10px] text-slate-500">
+                        <span>Network</span>
+                        <i data-lucide="wifi" class="h-3.5 w-3.5 text-emerald-600"></i>
+                      </div>
+                      <p id="sim-net" class="mt-1 font-mono text-xs font-bold text-slate-900">420 KB/s</p>
+                      <p class="text-[9px] text-slate-400">Direct TLS</p>
                     </div>
                   </div>
 
-                  <div class="glass mt-2.5 rounded-2xl border border-slate-200/80 p-3">
+                  <!-- Volume Control -->
+                  <div class="glass rounded-2xl border border-slate-200/80 p-3">
                     <div class="flex items-center justify-between text-[11px]">
-                      <span class="font-semibold text-slate-700">Master Volume</span>
-                      <span id="sim-vol-val" class="font-mono text-slate-600">65%</span>
+                      <span class="flex items-center gap-1.5 font-semibold text-slate-700">
+                        <i data-lucide="volume-2" class="h-3.5 w-3.5 text-blue-600"></i>
+                        Master Volume
+                      </span>
+                      <span id="sim-vol-val" class="font-mono font-semibold text-slate-700">65%</span>
                     </div>
                     <input
                       type="range"
@@ -340,38 +510,83 @@
                     />
                   </div>
 
-                  <div class="glass mt-2.5 rounded-2xl border border-rose-200/80 p-3">
+                  <!-- Real Slide-to-Confirm Kill-Switch -->
+                  <div class="glass rounded-2xl border border-rose-200/80 p-3">
                     <p class="text-[11px] font-semibold text-rose-700">Emergency Kill-Switch</p>
-                    <p class="mt-0.5 text-[10px] text-slate-500">Cuts all WebSockets, kills MCP processes &amp; revokes JWTs.</p>
-                    <button
-                      type="button"
-                      onclick="triggerKillDemo()"
-                      class="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-rose-600 py-2 text-[11px] font-semibold text-white hover:bg-rose-700"
-                    >
-                      <i data-lucide="shield-alert" class="h-3.5 w-3.5"></i>
-                      <span>Test Kill-Switch Lock</span>
-                    </button>
+                    <p class="mt-0.5 text-[10px] text-slate-500">Slide to terminate all WS sessions, MCP processes &amp; JWTs.</p>
+                    <div class="mt-2.5">
+                      <input
+                        id="sim-kill-slider"
+                        type="range"
+                        min="0"
+                        max="100"
+                        value="0"
+                        oninput="onKillSlide(this)"
+                        onchange="resetKillSlide(this)"
+                        class="h-8 w-full cursor-pointer accent-rose-600"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <!-- GLOBAL HITL MODAL OVERLAY (Inside Phone Simulator) -->
+                <!-- MCP MANAGER DRAWER (Inside Simulator) -->
+                <div
+                  id="demo-mcp-drawer"
+                  class="absolute inset-0 z-30 hidden items-end bg-slate-900/40 backdrop-blur-xs"
+                >
+                  <div class="glass w-full rounded-t-3xl border-t border-slate-200 p-4 shadow-xl">
+                    <div class="mb-3 flex items-center justify-between">
+                      <h3 class="text-xs font-semibold text-slate-900">Local MCP Servers</h3>
+                      <button type="button" onclick="toggleMcpDrawer(false)" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100">
+                        <i data-lucide="x" class="h-4 w-4"></i>
+                      </button>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                      <label class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2">
+                        <div>
+                          <p class="font-semibold text-slate-900">desktop-commander</p>
+                          <p class="text-[10px] text-emerald-600">Running • Shell &amp; Process tools</p>
+                        </div>
+                        <input type="checkbox" checked onchange="updateMcpCount()" class="mcp-sim-toggle h-4 w-4 accent-blue-600" />
+                      </label>
+                      <label class="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2">
+                        <div>
+                          <p class="font-semibold text-slate-900">filesystem</p>
+                          <p class="text-[10px] text-emerald-600">Running • 18 file tools</p>
+                        </div>
+                        <input type="checkbox" checked onchange="updateMcpCount()" class="mcp-sim-toggle h-4 w-4 accent-blue-600" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- GLOBAL HITL APPROVAL MODAL -->
                 <div
                   id="demo-hitl-modal"
                   class="absolute inset-0 z-30 hidden items-end justify-center bg-slate-900/45 p-2.5 backdrop-blur-xs"
                 >
-                  <div class="glass w-full rounded-3xl border border-rose-200 p-4 shadow-xl">
-                    <div class="flex items-center justify-between">
-                      <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                        <i data-lucide="shield-alert" class="h-4 w-4 text-rose-600"></i>
-                        Approval Required
-                      </span>
-                      <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[9px] font-bold uppercase text-rose-700">HIGH RISK</span>
+                  <div class="glass w-full overflow-hidden rounded-3xl border border-rose-200 shadow-xl">
+                    <div class="h-1 w-full bg-slate-100">
+                      <div id="hitl-bar" class="h-full bg-rose-500 transition-all duration-1000" style="width: 100%"></div>
                     </div>
-                    <p class="mt-2 font-mono text-[10px] font-semibold text-slate-800">desktop-commander__start_process</p>
-                    <pre class="mt-1.5 overflow-x-auto rounded-xl bg-slate-900 p-2 font-mono text-[9px] text-slate-100">{ "command": "Remove-Item D:\\Temp\\*.log" }</pre>
-                    <div class="mt-3 grid grid-cols-2 gap-2">
-                      <button type="button" onclick="decideHitlDemo(false)" class="rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-semibold text-rose-700">Reject</button>
-                      <button type="button" onclick="decideHitlDemo(true)" class="rounded-xl bg-slate-900 py-2 text-xs font-semibold text-white">Approve</button>
+                    <div class="p-4">
+                      <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                          <i data-lucide="shield-alert" class="h-4 w-4 text-rose-600"></i>
+                          Approval Required
+                        </span>
+                        <span class="rounded-full bg-rose-50 px-2 py-0.5 text-[9px] font-bold uppercase text-rose-700">HIGH RISK</span>
+                      </div>
+                      <p class="mt-2 font-mono text-[10px] font-semibold text-slate-800">desktop-commander__start_process</p>
+                      <pre class="mt-1.5 overflow-x-auto rounded-xl bg-slate-900 p-2 font-mono text-[9px] text-slate-100">{ "command": "Remove-Item D:\\Temp\\*.log" }</pre>
+                      <p class="mt-2 flex items-center justify-between text-[10px] text-slate-500">
+                        <span>Auto-deny countdown</span>
+                        <span id="hitl-countdown" class="font-mono font-semibold text-rose-600">60s</span>
+                      </p>
+                      <div class="mt-3 grid grid-cols-2 gap-2">
+                        <button type="button" onclick="decideHitlDemo(false)" class="rounded-xl border border-rose-200 bg-rose-50 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100">Reject</button>
+                        <button type="button" onclick="decideHitlDemo(true)" class="rounded-xl bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800">Approve</button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -385,11 +600,11 @@
                     <i data-lucide="shield-alert" class="h-6 w-6"></i>
                   </div>
                   <h3 class="text-sm font-semibold text-slate-900">Host Agent Locked</h3>
-                  <p class="mt-1 text-[11px] text-slate-500">All WS sessions &amp; MCP child processes terminated. Explicit PIN unlock required.</p>
+                  <p class="mt-1 text-[11px] text-slate-500">All WebSockets closed (4001), MCP child trees killed, JWT epoch rotated.</p>
                   <button
                     type="button"
-                    onclick="document.getElementById('demo-kill-modal').classList.add('hidden'); document.getElementById('demo-kill-modal').classList.remove('flex');"
-                    class="mt-4 w-full rounded-xl bg-slate-900 py-2.5 text-xs font-semibold text-white"
+                    onclick="unlockDemo()"
+                    class="mt-4 w-full rounded-xl bg-slate-900 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
                   >
                     Unlock Demo Agent
                   </button>
@@ -401,106 +616,276 @@
       </div>
     </section>
 
-    <!-- Architecture Section -->
-    <section id="architecture" class="border-y border-slate-200/80 bg-white/70 py-14">
+    <!-- Bento Grid Capabilities -->
+    <section id="bento" class="border-y border-slate-200/80 bg-white/75 py-16">
       <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div class="max-w-2xl">
-          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">System Architecture</p>
-          <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Single-Origin Direct Transport</h2>
-          <p class="mt-2 text-sm text-slate-600">
-            The FastAPI Host Agent directly serves the compiled React PWA bundle alongside REST and WebSocket endpoints over a private Tailscale WireGuard HTTPS tunnel—eliminating intermediate proxy disconnects.
-          </p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Capabilities</p>
+          <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Engineered for Real Remote Work on Mobile</h2>
         </div>
 
-        <div class="mt-8 grid gap-4 md:grid-cols-4">
-          <div class="glass rounded-2xl border border-slate-200/80 p-5">
-            <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-              <i data-lucide="smartphone" class="h-5 w-5"></i>
+        <div class="mt-8 grid gap-4 md:grid-cols-6">
+          <div class="bento-card glass rounded-3xl border border-slate-200/80 p-6 md:col-span-3">
+            <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <i data-lucide="monitor-smartphone" class="h-5 w-5"></i>
             </div>
-            <h3 class="text-sm font-semibold text-slate-900">1. Mobile PWA</h3>
-            <p class="mt-1 text-xs leading-relaxed text-slate-600">React + TypeScript + Vite PWA with 100dvh, pinch-to-zoom canvas, adaptive landscape rail, and WhatsApp-style AI chat.</p>
+            <h3 class="text-base font-semibold text-slate-900">Adaptive Landscape &amp; Focus Mode</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+              Rotating your phone automatically shifts navigation into a compact 68px Left Side-Rail so your Windows desktop gets 100% vertical height. Tap Focus Mode for full-screen coding or document editing.
+            </p>
           </div>
 
-          <div class="glass rounded-2xl border border-slate-200/80 p-5">
-            <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-              <i data-lucide="shield-check" class="h-5 w-5"></i>
+          <div class="bento-card glass rounded-3xl border border-slate-200/80 p-6 md:col-span-3">
+            <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <i data-lucide="sparkles" class="h-5 w-5"></i>
             </div>
-            <h3 class="text-sm font-semibold text-slate-900">2. Tailscale HTTPS</h3>
-            <p class="mt-1 text-xs leading-relaxed text-slate-600">Zero open router ports. Private end-to-end encrypted WireGuard mesh with automatic Let's Encrypt TLS &amp; WSS.</p>
+            <h3 class="text-base font-semibold text-slate-900">Multimodal AI Copilot + MCP Bridge</h3>
+            <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
+              WhatsApp-familiar chat UX powered by Gemini &amp; Claude. Toggle "Attach Current Screen" to give AI live desktop vision before invoking local MCP servers like <code class="font-mono text-[11px]">desktop-commander</code> and <code class="font-mono text-[11px]">filesystem</code>.
+            </p>
           </div>
 
-          <div class="glass rounded-2xl border border-slate-200/80 p-5">
-            <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              <i data-lucide="cpu" class="h-5 w-5"></i>
+          <div class="bento-card glass rounded-3xl border border-slate-200/80 p-6 md:col-span-2">
+            <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <i data-lucide="zoom-in" class="h-5 w-5"></i>
             </div>
-            <h3 class="text-sm font-semibold text-slate-900">3. FastAPI Host Agent</h3>
-            <p class="mt-1 text-xs leading-relaxed text-slate-600">10-byte big-endian binary screen frames (mss + Pillow) with backpressure ACK, pynput input control, and psutil telemetry.</p>
+            <h3 class="text-sm font-semibold text-slate-900">1x–4x Zoom &amp; Split Pad</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">Pinch-to-zoom with exact normalized coordinate mapping plus an optional Split Trackpad below the screen.</p>
           </div>
 
-          <div class="glass rounded-2xl border border-slate-200/80 p-5">
-            <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
-              <i data-lucide="terminal" class="h-5 w-5"></i>
+          <div class="bento-card glass rounded-3xl border border-slate-200/80 p-6 md:col-span-2">
+            <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+              <i data-lucide="keyboard" class="h-5 w-5"></i>
             </div>
-            <h3 class="text-sm font-semibold text-slate-900">4. MCP + HITL Guard</h3>
-            <p class="mt-1 text-xs leading-relaxed text-slate-600">Official Python MCP SDK connects Gemini/Claude to local tools while pausing destructive calls for mobile approval.</p>
+            <h3 class="text-sm font-semibold text-slate-900">Work Macros &amp; Phone Paste</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">3 macro decks (Work, Window Snap, Navigation) and 1-tap clipboard paste from phone to Windows cursor.</p>
+          </div>
+
+          <div class="bento-card glass rounded-3xl border border-slate-200/80 p-6 md:col-span-2">
+            <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <i data-lucide="shield-alert" class="h-5 w-5"></i>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-900">HITL &amp; Kill-Switch</h3>
+            <p class="mt-1 text-xs leading-relaxed text-slate-600">Fail-closed risk classifier pauses destructive shell/file calls for mobile approval, backed by a slide-to-confirm kill-switch.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Core Capabilities & Security -->
-    <section id="features" class="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-      <div id="security" class="grid gap-6 md:grid-cols-2">
-        <div class="glass rounded-3xl border border-slate-200/80 p-6">
-          <h3 class="flex items-center gap-2 text-base font-semibold text-slate-900">
-            <i data-lucide="monitor-smartphone" class="h-5 w-5 text-blue-600"></i>
-            <span>Mobile Workstation UX</span>
-          </h3>
-          <ul class="mt-4 space-y-2.5 text-xs leading-relaxed text-slate-600">
-            <li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600"></i><span>Pinch-to-zoom (1.0x–4.0x) with accurate coordinate mapping &amp; Split Trackpad mode.</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600"></i><span>Adaptive Landscape Side-Rail + Focus Mode for full-screen coding &amp; document review.</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600"></i><span>3 Work Macro decks (Work, Window Snap, Navigation) + 1-tap Phone Clipboard Paste.</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600"></i><span>Multimodal "Attach Current Screen" sends live desktop vision to Gemini or Claude.</span></li>
-          </ul>
+    <!-- Live Data-Flow Architecture + 10-Byte Binary Protocol Inspector -->
+    <section id="architecture" class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div class="grid gap-8 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Architecture</p>
+          <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Single-Origin Direct Transport</h2>
+          <p class="mt-2 text-sm text-slate-600">
+            FastAPI directly serves the compiled React PWA (<code class="font-mono text-xs">/web/dist</code>) alongside REST &amp; WebSocket endpoints on port <code class="font-mono text-xs">8765</code>—eliminating intermediate Node proxy disconnects on iOS Safari.
+          </p>
+
+          <!-- Animated Data Flow Diagram -->
+          <div class="glass mt-6 rounded-3xl border border-slate-200/80 p-5">
+            <div class="grid grid-cols-3 items-center gap-3 text-center">
+              <div class="rounded-2xl border border-slate-200 bg-white p-3">
+                <i data-lucide="smartphone" class="mx-auto h-5 w-5 text-blue-600"></i>
+                <p class="mt-1 text-xs font-semibold text-slate-900">Mobile PWA</p>
+                <p class="text-[10px] text-slate-500">iOS / Android</p>
+              </div>
+
+              <div class="relative flex flex-col items-center">
+                <div class="relative h-1.5 w-full overflow-hidden rounded-full bg-blue-100">
+                  <div class="flow-dot h-full w-1/3 rounded-full bg-blue-600"></div>
+                </div>
+                <span class="mt-1.5 rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-[9px] font-semibold text-emerald-700 ring-1 ring-emerald-200">HTTPS / WSS</span>
+                <span class="mt-0.5 text-[9px] text-slate-400">Cloudflare / Tailscale</span>
+              </div>
+
+              <div class="rounded-2xl border border-slate-200 bg-white p-3">
+                <i data-lucide="server" class="mx-auto h-5 w-5 text-indigo-600"></i>
+                <p class="mt-1 text-xs font-semibold text-slate-900">FastAPI Host</p>
+                <p class="text-[10px] text-slate-500">127.0.0.1:8765</p>
+              </div>
+            </div>
+
+            <div class="mt-4 grid grid-cols-3 gap-2 text-center font-mono text-[10px]">
+              <div class="rounded-xl bg-slate-900 px-2 py-2 text-slate-100">/ws/screen</div>
+              <div class="rounded-xl bg-slate-900 px-2 py-2 text-slate-100">/ws/control</div>
+              <div class="rounded-xl bg-slate-900 px-2 py-2 text-slate-100">/ws/chat + MCP</div>
+            </div>
+          </div>
         </div>
 
-        <div class="glass rounded-3xl border border-slate-200/80 p-6">
-          <h3 class="flex items-center gap-2 text-base font-semibold text-slate-900">
-            <i data-lucide="lock" class="h-5 w-5 text-rose-600"></i>
-            <span>Defense-in-Depth Security</span>
-          </h3>
-          <ul class="mt-4 space-y-2.5 text-xs leading-relaxed text-slate-600">
-            <li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"></i><span>Bcrypt PIN verification + JWT sessions with epoch-based instant revocation.</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"></i><span>Single-use 30s WebSocket tickets so JWTs never leak into proxy or tunnel logs.</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"></i><span>Fail-closed Human-in-the-Loop (HITL) modal for high-risk shell, delete, and system tools.</span></li>
-            <li class="flex items-start gap-2"><i data-lucide="check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"></i><span>Slide-to-Confirm Emergency Kill-Switch terminates all sockets, MCP trees, and tokens instantly.</span></li>
-          </ul>
+        <!-- Binary Protocol Inspector -->
+        <div id="protocol" class="lg:col-span-5">
+          <div class="glass h-full rounded-3xl border border-slate-200/80 p-6">
+            <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Binary Wire Protocol</p>
+            <h3 class="mt-1 text-lg font-bold text-slate-900">10-Byte Frame Header</h3>
+            <p class="mt-1 text-xs text-slate-600">
+              Every frame over <code class="font-mono">/ws/screen</code> uses a compact big-endian header paired with ACK-window backpressure (&le;3 frames in flight).
+            </p>
+
+            <div class="mt-4 grid grid-cols-5 gap-1.5 text-center font-mono text-[10px]">
+              <div class="rounded-xl border border-blue-200 bg-blue-50 p-2">
+                <p class="font-bold text-blue-700">B0</p>
+                <p class="text-slate-600">ver</p>
+              </div>
+              <div class="rounded-xl border border-indigo-200 bg-indigo-50 p-2">
+                <p class="font-bold text-indigo-700">B1</p>
+                <p class="text-slate-600">fmt</p>
+              </div>
+              <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-2">
+                <p class="font-bold text-emerald-700">B2-3</p>
+                <p class="text-slate-600">width</p>
+              </div>
+              <div class="rounded-xl border border-amber-200 bg-amber-50 p-2">
+                <p class="font-bold text-amber-700">B4-5</p>
+                <p class="text-slate-600">height</p>
+              </div>
+              <div class="rounded-xl border border-rose-200 bg-rose-50 p-2">
+                <p class="font-bold text-rose-700">B6-9</p>
+                <p class="text-slate-600">seq</p>
+              </div>
+            </div>
+
+            <pre class="mt-4 overflow-x-auto rounded-2xl bg-slate-900 p-3.5 font-mono text-[10px] leading-relaxed text-slate-100">const dv = new DataView(arrayBuffer);
+const fmt = dv.getUint8(1);   // 0=JPEG, 1=WebP
+const w   = dv.getUint16(2);  // scaled width
+const h   = dv.getUint16(4);  // scaled height
+const seq = dv.getUint32(6);  // monotonic seq
+const img = new Blob([arrayBuffer.slice(10)]);</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zero-VPN Direct Domain Deployment Section -->
+    <section id="deploy" class="border-t border-slate-200/80 bg-white/75 py-16">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-600">Remote Access Options</p>
+          <h2 class="mt-1 text-2xl font-bold tracking-tight text-slate-900">Direct Domain Without Any VPN App on Your Phone</h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Choose between a zero-VPN custom domain via <strong>Cloudflare Named Tunnel + Zero Trust Access</strong> or a private <strong>Tailscale</strong> mesh—both run automatically on Windows startup.
+          </p>
+        </div>
+
+        <div class="mt-8 grid gap-6 md:grid-cols-2">
+          <div class="glass rounded-3xl border border-blue-200/90 p-6 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                <i data-lucide="globe" class="h-4 w-4 text-blue-600"></i>
+                Option A: Zero-VPN Custom Domain
+              </span>
+              <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-semibold text-blue-700">No Phone App</span>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+              Bind your own domain (e.g. <code class="font-mono">desk.yourdomain.my.id</code>) to <code class="font-mono">127.0.0.1:8765</code> using a Cloudflare Named Tunnel installed as a Windows Service, protected by Cloudflare Access email OTP.
+            </p>
+            <pre class="mt-4 overflow-x-auto rounded-2xl bg-slate-900 p-3 font-mono text-[10px] text-slate-100">.\setup-domain-novpn.ps1 -Hostname "desk.yourdomain.my.id"</pre>
+          </div>
+
+          <div class="glass rounded-3xl border border-slate-200/80 p-6 shadow-xs">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                <i data-lucide="shield-check" class="h-4 w-4 text-emerald-600"></i>
+                Option B: Private Tailscale Serve
+              </span>
+              <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">No Domain Needed</span>
+            </div>
+            <p class="mt-2 text-xs leading-relaxed text-slate-600">
+              Zero public exposure and free automatic HTTPS certificate (<code class="font-mono">https://&lt;pc&gt;.ts.net</code>). Ideal if you prefer not to buy a domain and want WireGuard mesh isolation.
+            </p>
+            <pre class="mt-4 overflow-x-auto rounded-2xl bg-slate-900 p-3 font-mono text-[10px] text-slate-100">.\start-dudungdesk-tailscale.ps1</pre>
+          </div>
         </div>
       </div>
     </section>
 
     <footer class="border-t border-slate-200/80 bg-white/60 py-8 text-center text-xs text-slate-500">
-      <p class="font-medium text-slate-700">DudungDesk AI — Real-Time Remote Windows Controller &amp; Local MCP Orchestrator</p>
-      <p class="mt-1">Built with Python 3.11, FastAPI, React, TypeScript, Tailwind CSS, MCP SDK, Gemini &amp; Claude.</p>
+      <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
+        <div class="flex items-center gap-2">
+          <img src="./logo.png" alt="Logo" class="h-6 w-6 rounded-lg" />
+          <span class="font-semibold text-slate-800">DudungDesk AI</span>
+        </div>
+        <p>Python 3.11 • FastAPI • React PWA • Official MCP SDK • Gemini &amp; Claude</p>
+        <a href="https://github.com/Fnyyy/dudungdesk-ai" target="_blank" rel="noreferrer" class="font-semibold text-blue-600 hover:underline">
+          github.com/Fnyyy/dudungdesk-ai
+        </a>
+      </div>
     </footer>
 
     <script>
       lucide.createIcons();
 
+      // --- Interactive Remote Simulator ---
       let currentScale = 1;
+      let splitVisible = true;
+      const qualities = ["Low", "Med", "High"];
+      let qualIdx = 1;
+
+      const macroGroups = {
+        WORK: ["Save", "Copy", "Paste", "Undo", "Find", "Reload"],
+        WINDOW: ["Alt+Tab", "Desktop", "Snap L", "Snap R", "Snip"],
+        NAV: ["PgUp", "PgDn", "Home", "End", "Esc"],
+      };
+      const macroKeys = Object.keys(macroGroups);
+      let macroIdx = 0;
+
+      function renderMacros() {
+        const key = macroKeys[macroIdx];
+        document.getElementById("macro-cat-btn").textContent = key;
+        const wrap = document.getElementById("macro-buttons");
+        wrap.innerHTML = macroGroups[key]
+          .map(
+            (m) =>
+              `<button type="button" onclick="triggerMacro('${key}: ${m}')" class="shrink-0 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[10px] font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">${m}</button>`,
+          )
+          .join("");
+      }
+      renderMacros();
+
+      function cycleMacroCategory() {
+        macroIdx = (macroIdx + 1) % macroKeys.length;
+        renderMacros();
+      }
+
+      function toggleSplitPad() {
+        splitVisible = !splitVisible;
+        document.getElementById("sim-touchpad").classList.toggle("hidden", !splitVisible);
+        document.getElementById("sim-pad-btn").className = splitVisible
+          ? "rounded-lg bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600"
+          : "rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500";
+      }
+
+      function cycleQuality() {
+        qualIdx = (qualIdx + 1) % qualities.length;
+        document.getElementById("sim-qual-btn").textContent = qualities[qualIdx];
+        triggerMacro("Stream preset -> " + qualities[qualIdx]);
+      }
+
       function zoomDemo(delta) {
         currentScale = Math.max(1, Math.min(2.2, Number((currentScale + delta).toFixed(1))));
         document.getElementById("sim-screen").style.transform = `scale(${currentScale})`;
         document.getElementById("zoom-label").textContent = currentScale.toFixed(1) + "x";
       }
 
+      function moveVirtualCursor(e) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const xPct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+        const yPct = Math.max(12, Math.min(88, ((e.clientY - rect.top) / rect.height) * 100));
+        const cur = document.getElementById("sim-cursor");
+        cur.style.left = xPct + "%";
+        cur.style.top = yPct + "%";
+      }
+
       function triggerMacro(label) {
         const toast = document.getElementById("sim-macro-toast");
         toast.textContent = "> " + label;
         toast.classList.remove("hidden");
-        setTimeout(() => toast.classList.add("hidden"), 1800);
+        clearTimeout(window.__macroTimer);
+        window.__macroTimer = setTimeout(() => toast.classList.add("hidden"), 1800);
       }
 
+      // --- Tabs & Orientation ---
       function switchTab(id) {
         ["remote", "copilot", "system"].forEach((t) => {
           document.getElementById("view-" + t).classList.toggle("hidden", t !== id);
@@ -518,14 +903,18 @@
         const frame = document.getElementById("phone-frame");
         const shell = document.getElementById("demo-shell");
         const nav = document.getElementById("demo-nav");
+        const island = document.getElementById("dynamic-island");
+        const railLogo = document.getElementById("rail-logo");
         const btnP = document.getElementById("btn-portrait");
         const btnL = document.getElementById("btn-landscape");
 
         if (mode === "landscape") {
-          frame.classList.remove("h-[640px]", "w-[340px]");
-          frame.classList.add("h-[330px]", "w-full", "max-w-[560px]");
-          shell.classList.remove("flex-col", "pt-7");
+          frame.classList.remove("h-[670px]", "w-[355px]");
+          frame.classList.add("h-[360px]", "w-full", "max-w-[600px]");
+          shell.classList.remove("flex-col", "pt-8");
           shell.classList.add("flex-row", "pt-0");
+          island.classList.add("hidden");
+          railLogo.classList.remove("hidden");
           nav.classList.remove("order-last", "border-t", "justify-around", "px-2", "py-2");
           nav.classList.add("order-first", "w-16", "flex-col", "justify-center", "gap-2", "border-r", "px-1", "py-3");
           btnL.classList.add("bg-blue-600", "text-white");
@@ -533,10 +922,12 @@
           btnP.classList.remove("bg-blue-600", "text-white");
           btnP.classList.add("text-slate-600");
         } else {
-          frame.classList.remove("h-[330px]", "w-full", "max-w-[560px]");
-          frame.classList.add("h-[640px]", "w-[340px]");
+          frame.classList.remove("h-[360px]", "w-full", "max-w-[600px]");
+          frame.classList.add("h-[670px]", "w-[355px]");
           shell.classList.remove("flex-row", "pt-0");
-          shell.classList.add("flex-col", "pt-7");
+          shell.classList.add("flex-col", "pt-8");
+          island.classList.remove("hidden");
+          railLogo.classList.add("hidden");
           nav.classList.remove("order-first", "w-16", "flex-col", "justify-center", "gap-2", "border-r", "px-1", "py-3");
           nav.classList.add("order-last", "border-t", "justify-around", "px-2", "py-2");
           btnP.classList.add("bg-blue-600", "text-white");
@@ -546,13 +937,66 @@
         }
       }
 
+      // --- Copilot, MCP Drawer & HITL Modal ---
+      let attachDemo = false;
+      let hitlSec = 60;
+      let hitlInterval = null;
+
+      function setProvider(p) {
+        const g = document.getElementById("prov-gemini");
+        const c = document.getElementById("prov-claude");
+        const m = document.getElementById("prov-model");
+        if (p === "gemini") {
+          g.className = "rounded-full bg-white px-2 py-0.5 text-slate-900 shadow-xs";
+          c.className = "rounded-full px-2 py-0.5 text-slate-500";
+          m.textContent = "gemini-3.1-flash-lite";
+        } else {
+          c.className = "rounded-full bg-white px-2 py-0.5 text-slate-900 shadow-xs";
+          g.className = "rounded-full px-2 py-0.5 text-slate-500";
+          m.textContent = "claude-sonnet-5-5";
+        }
+      }
+
+      function toggleAttachDemo(force) {
+        attachDemo = typeof force === "boolean" ? force : !attachDemo;
+        const bar = document.getElementById("attach-preview-bar");
+        const btn = document.getElementById("btn-attach-screen");
+        bar.classList.toggle("hidden", !attachDemo);
+        bar.classList.toggle("flex", attachDemo);
+        btn.className = attachDemo
+          ? "flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white"
+          : "flex h-7 w-7 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100";
+      }
+
+      function toggleMcpDrawer(open) {
+        const d = document.getElementById("demo-mcp-drawer");
+        d.classList.toggle("hidden", !open);
+        d.classList.toggle("flex", open);
+      }
+
+      function updateMcpCount() {
+        const count = [...document.querySelectorAll(".mcp-sim-toggle")].filter((el) => el.checked).length;
+        document.getElementById("mcp-count-badge").textContent = String(count);
+      }
+
       function openHitlDemo() {
         const m = document.getElementById("demo-hitl-modal");
         m.classList.remove("hidden");
         m.classList.add("flex");
+        hitlSec = 60;
+        document.getElementById("hitl-countdown").textContent = "60s";
+        document.getElementById("hitl-bar").style.width = "100%";
+        clearInterval(hitlInterval);
+        hitlInterval = setInterval(() => {
+          hitlSec = Math.max(0, hitlSec - 1);
+          document.getElementById("hitl-countdown").textContent = hitlSec + "s";
+          document.getElementById("hitl-bar").style.width = (hitlSec / 60) * 100 + "%";
+          if (hitlSec <= 0) decideHitlDemo(false);
+        }, 1000);
       }
 
       function decideHitlDemo(approved) {
+        clearInterval(hitlInterval);
         const m = document.getElementById("demo-hitl-modal");
         m.classList.add("hidden");
         m.classList.remove("flex");
@@ -561,8 +1005,8 @@
         div.className = "flex items-end gap-1.5 pr-4";
         div.innerHTML = `<div class="rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white px-3 py-2 text-slate-800 shadow-xs">${
           approved
-            ? "<span class='font-semibold text-emerald-600'>Approved:</span> Removed 14 old log files (42.8 MB freed)."
-            : "<span class='font-semibold text-rose-600'>Rejected:</span> Command cancelled safely. No files were modified."
+            ? "<span class='font-semibold text-emerald-600'>Approved:</span> Removed 14 log files (42.8 MB freed)."
+            : "<span class='font-semibold text-rose-600'>Rejected:</span> Shell command blocked safely. No files touched."
         }</div>`;
         list.appendChild(div);
         list.scrollTop = list.scrollHeight;
@@ -573,31 +1017,59 @@
         const input = document.getElementById("demo-chat-input");
         const text = input.value.trim();
         if (!text) return;
+        const hadScreen = attachDemo;
         input.value = "";
+        toggleAttachDemo(false);
+
         const list = document.getElementById("demo-chat-list");
+        const safe = text.replace(/</g, "&lt;");
         const u = document.createElement("div");
         u.className = "flex justify-end pl-6";
-        u.innerHTML = `<div class="rounded-2xl rounded-br-sm bg-blue-600 px-3 py-2 text-white shadow-xs">${text.replace(/</g, "&lt;")}</div>`;
+        u.innerHTML = `<div class="rounded-2xl rounded-br-sm bg-blue-600 px-3 py-2 text-white shadow-xs">${
+          hadScreen ? "<p class='mb-1 rounded bg-white/15 px-1.5 py-0.5 text-[9px]'>[Attached Live Screen]</p>" : ""
+        }<p>${safe}</p></div>`;
         list.appendChild(u);
+
         setTimeout(() => {
           const a = document.createElement("div");
           a.className = "flex items-end gap-1.5 pr-4";
-          a.innerHTML = `<div class="rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white px-3 py-2 text-slate-800 shadow-xs">Simulated Gemini response for <strong>${text.replace(/</g, "&lt;")}</strong>. On your live Windows Host Agent, this invokes local MCP tools with HITL protection.</div>`;
+          a.innerHTML = `<div class="rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white px-3 py-2 text-slate-800 shadow-xs">Simulated AI reply for <strong>${safe}</strong>. On your live Host Agent, this executes through your enabled local MCP tools with HITL protection.</div>`;
           list.appendChild(a);
           list.scrollTop = list.scrollHeight;
-        }, 450);
+        }, 420);
         list.scrollTop = list.scrollHeight;
       }
 
-      function triggerKillDemo() {
+      // --- System Telemetry & Kill-Switch ---
+      function onKillSlide(el) {
+        if (Number(el.value) >= 92) {
+          el.value = 0;
+          const k = document.getElementById("demo-kill-modal");
+          k.classList.remove("hidden");
+          k.classList.add("flex");
+        }
+      }
+      function resetKillSlide(el) {
+        if (Number(el.value) < 92) el.value = 0;
+      }
+      function unlockDemo() {
         const k = document.getElementById("demo-kill-modal");
-        k.classList.remove("hidden");
-        k.classList.add("flex");
+        k.classList.add("hidden");
+        k.classList.remove("flex");
       }
 
       setInterval(() => {
-        const cpu = document.getElementById("sim-cpu");
-        if (cpu) cpu.textContent = (16 + Math.floor(Math.random() * 14)) + "%";
+        const cpu = 16 + Math.floor(Math.random() * 18);
+        const cpuEl = document.getElementById("sim-cpu");
+        const barEl = document.getElementById("sim-cpu-bar");
+        const netEl = document.getElementById("sim-net");
+        if (cpuEl && barEl) {
+          cpuEl.textContent = cpu + "%";
+          barEl.style.width = cpu + "%";
+        }
+        if (netEl) {
+          netEl.textContent = (240 + Math.floor(Math.random() * 340)) + " KB/s";
+        }
       }, 2200);
     </script>
   </body>
